@@ -1,0 +1,49 @@
+name: Build NOTESTAT APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'NOTESTAT_ANDROID_V1.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+ - - - - -:   : : : Noeud.avecNoeud.avec Noeud.avec
+                      Utilisations.      : a...ctions/setup-node@v4ctions/setup-node@v4
+ unzip NOTESTAT_ANDROID_V1.zip 
+                                       avec  ctions/setup-node@v4ctions/setup-node@v4                         : |
+
+ - : : Configurer SDK Android
+      Utilisations.      : android-actions/setup-android@v3
+
+ - Nom.: Projet d'extrait.'extrait.
+        courir.        : |
+ unzip NOTESTAT_ANDROID_V1.zip 
+ cd NOTESTAT_Android_Packaging 
+ NPM Install. 
+ NPM Run Android     :  Ajouter.     :  Ajouter.   
+
+ - Nom.: Construire APK
+      courir.      : |
+ cd NOTESTAT_Android_Packaging/android cd NOTESTAT_Android_Packaging/android  - 
+ chmod +x gradlew 
+ chmod +x gradlew 
+
+ - nom.. . .:  : : T.. Utilisations.    élécharger APK     
+  Utilisations.  
+.. Utilisations.  :
+ Nom. : N.
+Notestat-apk.: NOTESTAT_Android_Packaging/android/app/build/outputs/apk/debug/app-debug.apk
