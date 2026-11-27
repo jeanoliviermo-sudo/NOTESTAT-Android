@@ -1,0 +1,25 @@
+NOTESTAT — État au 7 novembre 2026
+
+Préparé :
+- prototype HTML intégré au projet Android Capacitor ;
+- lecture directe XLSX/XLS prévue via la dépendance locale SheetJS ;
+- import des matricules, noms et colonnes Note 1 à Note 6 ;
+- sauvegarde complète JSON avec restauration ;
+- pont d'impression Android via le plugin Capacitor Printer ;
+- documentation des étapes de compilation et des tests.
+
+Non réalisé dans cet environnement :
+- installation npm (le registre npm n'a pas répondu pendant le test) ;
+- génération du projet natif android/ ;
+- compilation et signature d'un APK ;
+- installation sur téléphone et tests matériels.
+
+Blocage de compilation : Android Studio et Android SDK ne sont pas installés ici (ANDROID_HOME et ANDROID_SDK_ROOT absents). Aucun APK n'a donc été généré ni vérifié.
+
+
+EVOLUTION MULTI-CLASSES
+- Gestion de plusieurs classes dans un même espace.
+- Chaque classe conserve indépendamment ses élèves, ses six évaluations et ses statistiques.
+- Sélecteur de classe active, création, duplication et suppression avec confirmation.
+- Migration automatique des anciennes données NOTESTAT mono-classe.
+- Sauvegarde complète et restauration de l’ensemble des classes.

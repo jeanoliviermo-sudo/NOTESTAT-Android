@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243f">
+<title>NOTESTAT — Gestion des évaluations</title>
+<style>
+:root{--blue:#173b70;--blue2:#2678c8;--bg:#f3f6fb;--ink:#17243a;--muted:#65748b;--line:#dce4ef;--green:#16834a;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#173b70,#2678c8);color:white;padding:20px max(16px,calc((100vw - 1100px)/2));}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:46px;height:46px;border-radius:13px;background:#ffffff22;display:grid;place-items:center;font-size:24px}
+h1{font-size:24px;margin:0;letter-spacing:.5px}header p{margin:3px 0 0;color:#dbeafe;font-size:13px}
+main{max-width:1100px;margin:20px auto;padding:0 14px 40px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:15px;box-shadow:0 4px 18px #1b37600a}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin-bottom:5px}
+input,select,button{font:inherit}input,select{width:100%;border:1px solid #cbd6e5;border-radius:9px;padding:10px;background:white;color:var(--ink);min-width:0}
+button,.filebtn{border:0;border-radius:9px;background:var(--blue2);color:white;padding:10px 13px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button.secondary,.filebtn.secondary{background:#edf3fb;color:var(--blue);border:1px solid #d7e2f1}
+button.danger{background:#fff0f0;color:var(--red);border:1px solid #f0d0d0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 10px}
+.tab{white-space:nowrap;background:#edf3fb;color:#24456f;border:1px solid #d7e2f1}.tab.active{background:var(--blue);color:white}
+.statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.stat{background:#f5f8fc;border:1px solid #e4ebf4;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+table{border-collapse:collapse;width:100%;min-width:620px}th,td{padding:8px 9px;border-bottom:1px solid #e8edf4;text-align:left;font-size:13px}
+th{background:#f2f6fb;color:#42536c;font-weight:700;position:sticky;top:0}
+td input{padding:7px;min-width:72px}td.name input{min-width:190px}td.note input{min-width:74px;text-align:center}
+.notehead{font-size:12px;color:#52647d}.muted{color:var(--muted);font-size:12px}.warning{color:#9a5a09;background:#fff7e8;padding:9px 11px;border-radius:9px;font-size:13px}
+.hidden{display:none!important}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.reporttitle{text-align:center}.reporttitle h2{margin-bottom:3px}.bar{height:9px;background:#e8eef6;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:#239b65}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}main{margin-top:12px}.panel{padding:13px}}
+@media print{body{background:white;font-size:11px}header{background:white;color:#111;padding:0 0 12px;border-bottom:2px solid #173b70}header p{color:#444}main{max-width:none;margin:0;padding:0}.no-print{display:none!important}.panel{box-shadow:none;border:0;padding:8px 0;margin:0}.stat{padding:7px}.stat strong{font-size:16px}th,td{padding:5px}.tablewrap{overflow:visible}table{min-width:0}.reporttitle{display:block!important}}
+
+/* NOTESTAT — identité visuelle moderne V2 (surcouche graphique, logique conservée) */
+:root{
+ --blue:#10243f;--blue2:#087f8c;--bg:#f3f7fa;--ink:#17283d;--muted:#718096;
+ --line:#dce6ec;--green:#138a68;--red:#b54757;--teal:#12a6a0;
+}
+body{background:radial-gradient(circle at 12% 0%,#e4f4f3 0,transparent 34%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.005em}
+header{background:linear-gradient(120deg,#0c1e35 0%,#123d59 58%,#087f8c 100%);color:#fff;padding:25px max(18px,calc((100vw - 1120px)/2));box-shadow:0 10px 28px #10243f20;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff20;border-radius:50%;right:8%;top:-155px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
+.brand{position:relative;z-index:1;gap:15px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#ffffff2c,#ffffff12);border:1px solid #ffffff30;box-shadow:0 8px 22px #07162935;font-weight:800}
+h1{font-size:26px;letter-spacing:1.4px;font-weight:800}
+header p{color:#d6f0f1;font-size:13px;letter-spacing:.02em}
+main{max-width:1120px;margin:24px auto;padding:0 16px 44px}
+.panel{background:#fff;border:1px solid #e2ebef;border-radius:18px;padding:19px;margin-bottom:17px;box-shadow:0 8px 26px #193b5010;transition:box-shadow .18s,border-color .18s}
+.panel:hover{box-shadow:0 12px 32px #193b5015;border-color:#d2e4e7}
+h2{font-size:17px;font-weight:760;letter-spacing:-.02em;color:#142b43}
+label{font-size:12px;color:#60758a;font-weight:700;letter-spacing:.015em}
+input,select{border:1px solid #d5e1e8;border-radius:11px;padding:11px 12px;background:#fbfdfe;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:#0a9297;box-shadow:0 0 0 3px #0a92971c;background:#fff}
+button,.filebtn{border-radius:11px;background:linear-gradient(135deg,#087f8c,#0b9296);padding:10px 15px;font-weight:720;box-shadow:0 4px 10px #087f8c20;transition:transform .15s,box-shadow .15s,filter .15s}
+button:hover,.filebtn:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 7px 16px #087f8c28}
+button.secondary,.filebtn.secondary{background:#edf6f6;color:#126b73;border:1px solid #d4e9e8;box-shadow:none}
+button.danger{background:#fff2f2;color:#ae3f50;border:1px solid #f2d7dc;box-shadow:none}
+.actions{gap:9px}
+.tabs{gap:8px;padding:4px 0 12px}
+.tab{background:#f0f5f7;color:#476174;border:1px solid #dce7eb;box-shadow:none}
+.tab.active{background:#102d48;color:#fff;border-color:#102d48;box-shadow:0 4px 12px #102d4825}
+.statgrid{gap:11px}
+.stat{background:linear-gradient(145deg,#fbfdfd,#f2f8f8);border:1px solid #e1eded;border-radius:15px;padding:14px 15px;min-height:82px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:52px;height:52px;border-radius:50%;right:-20px;bottom:-24px;background:#0b929610}
+.stat small{font-weight:650;color:#718696}
+.stat strong{display:block;margin-top:4px;font-size:23px;line-height:1.15;color:#12334b;font-variant-numeric:tabular-nums}
+.tablewrap{border:1px solid #dce7eb;border-radius:13px}
+table{border-collapse:separate;border-spacing:0}
+th{background:#eef5f6;color:#365468;font-size:12px;text-transform:uppercase;letter-spacing:.035em}
+th:first-child{border-top-left-radius:9px}th:last-child{border-top-right-radius:9px}
+td,th{border-bottom:1px solid #e9eff2;padding:10px}
+tbody tr:nth-child(even){background:#fbfdfd}
+tbody tr:hover{background:#f1f8f8}
+td input{border-radius:9px;background:#fff}
+.bar{height:10px;background:#e6eff1;border-radius:99px}
+.bar span{background:linear-gradient(90deg,#0b9296,#28b68c);border-radius:99px}
+.sectionhead{gap:10px}
+.muted{color:#718496}
+.warning{border:1px solid #f0dfbd;border-radius:11px}
+footer{color:#8293a2;padding:18px}
+@media(max-width:700px){
+ header{padding:20px 16px}
+ h1{font-size:23px}
+ main{margin-top:14px;padding:0 11px 30px}
+ .panel{padding:15px;border-radius:15px;margin-bottom:13px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .statgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat{padding:11px;min-height:76px}
+ .stat strong{font-size:20px}
+ .actions button,.actions .filebtn{flex:1 1 auto}
+ table{min-width:590px}
+}
+@media(max-width:390px){
+ .grid{grid-template-columns:1fr}
+ .brand{gap:11px}
+ .logo{width:46px;height:46px}
+}
+@media print{
+ body{background:#fff}
+ header{background:#fff;color:#111;box-shadow:none}
+ header:after{display:none}
+ header p{color:#444}
+ .panel{box-shadow:none;border:0}
+ .stat{background:#f7f9fa}
+}
+
+
+/* Gestion multi-classes */
+.class-switcher{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:13px 14px;margin:0 0 14px;background:linear-gradient(120deg,#edf7f7,#f7fbfc);border:1px solid #dcebec;border-radius:14px}
+.class-switcher .class-select{flex:1 1 210px;min-width:180px}.class-switcher .class-actions{display:flex;gap:8px;flex-wrap:wrap}
+.class-switcher label{display:block;margin-bottom:5px}.class-switcher select{font-weight:700;background:#fff}
+@media(max-width:520px){.class-switcher .class-actions{width:100%}.class-switcher .class-actions button{flex:1}}
+@media print{.class-switcher{display:none!important}}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">∑</div><div><h1>NOTESTAT</h1><p>Gestion des notes · Statistiques automatiques · Rapports imprimables</p></div></div>
+</header>
+<main>
+ <section class="panel no-print">
+  <h2>Mes classes</h2>
+  <div class="class-switcher">
+   <div class="class-select"><label for="classSelector">Classe active</label><select id="classSelector" aria-label="Choisir une classe"></select></div>
+   <div class="class-actions"><button id="newClass">＋ Nouvelle classe</button><button class="secondary" id="duplicateClass">Dupliquer</button><button class="danger" id="deleteClass">Supprimer</button></div>
+  </div>
+  <p class="muted">Chaque classe possède sa propre liste d'élèves, ses six évaluations et ses statistiques.</p>
+ </section>
+ <section class="panel no-print">
+  <h2>1. Informations de la classe</h2>
+  <div class="grid">
+   <div><label for="schoolYear">Année scolaire</label><input id="schoolYear" value="2026-2027"></div>
+   <div><label for="className">Classe</label><input id="className" placeholder="Ex. 4e 1" value="4e 1"></div>
+   <div><label for="subject">Matière</label><input id="subject" value="Mathématiques"></div>
+   <div><label for="teacher">Professeur</label><input id="teacher" placeholder="Nom du professeur"></div>
+  </div>
+  <div class="actions">
+   <button id="saveInfo">Enregistrer les informations</button>
+   <button class="secondary" id="addStudent">＋ Ajouter un élève</button>
+   <label class="filebtn secondary" for="csvFile">Importer une liste Excel / CSV</label><input id="csvFile" type="file" accept=".csv,.txt,.xlsx,.xls" class="hidden">
+   <button class="secondary" id="exportCsv">Exporter la liste CSV</button>
+  </div>
+  <p class="muted">Import direct des fichiers Excel (.xlsx, .xls) et CSV. Colonnes reconnues : Matricule, Nom et prénoms, et éventuellement Note 1 à Note 6. Les notes importées doivent respecter le barème défini pour chaque évaluation.</p>
+ </section>
+
+ <section class="panel">
+  <div class="sectionhead"><h2>2. Six évaluations indépendantes</h2><span class="muted">Chaque note possède son propre barème et ses statistiques.</span></div>
+  <div class="tabs no-print" id="tabs"></div>
+  <div class="grid no-print">
+   <div><label for="evalTitle">Intitulé de l'évaluation</label><input id="evalTitle" placeholder="Ex. Devoir surveillé 1"></div>
+   <div><label for="evalDate">Date</label><input id="evalDate" type="date"></div>
+   <div><label for="scale">Barème maximal</label><input id="scale" type="number" min="0.01" step="any" value="20"></div>
+   <div><label for="absenceRule">Traitement des absents</label><select id="absenceRule"><option value="exclude">Exclure du calcul de la moyenne</option><option value="zero">Compter comme zéro</option></select></div>
+  </div>
+  <div class="actions no-print"><button id="saveEval">Enregistrer l'évaluation</button><button class="secondary" id="printOne">Imprimer cette évaluation / PDF</button></div>
+  <div class="reporttitle" id="reportTitle"></div>
+ </section>
+
+ <section class="panel">
+  <div class="sectionhead"><h2>3. Statistiques automatiques</h2><span class="muted" id="evalLabel"></span></div>
+  <div class="statgrid" id="stats"></div>
+  <div style="margin-top:12px"><div class="sectionhead"><strong>Réussite (note ≥ la moitié du barème)</strong><strong id="rateText">0 %</strong></div><div class="bar"><span id="rateBar" style="width:0%"></span></div></div>
+  <p class="muted" id="statsNote">Les cases vides sont considérées comme non renseignées, pas comme des zéros.</p>
+ </section>
+
+ <section class="panel">
+  <div class="sectionhead"><h2>4. Liste des élèves et saisie des notes</h2><span class="muted" id="countLabel"></span></div>
+  <div class="tablewrap"><table><thead><tr><th>N°</th><th>Matricule</th><th>Nom et prénoms</th><th id="scoreHeading">Note / 20</th><th class="no-print">Action</th></tr></thead><tbody id="studentsBody"></tbody></table></div>
+  <div class="actions no-print"><button class="secondary" id="printAll">Imprimer le bilan des 6 évaluations / PDF</button><button class="secondary" id="exportReport">Exporter le bilan CSV</button></div>
+ </section>
+ <section class="panel no-print">
+  <h2>5. Sauvegarde et précautions</h2>
+  <p class="muted">Les données sont conservées dans le stockage local de ce navigateur sur cet appareil. Elles ne sont pas envoyées sur Internet. Pense à exporter régulièrement une copie CSV. Si tu effaces les données du navigateur ou changes de téléphone, la sauvegarde locale peut être perdue.</p>
+  <div class="actions"><button class="secondary" id="backupExport">Exporter une sauvegarde complète</button><label class="filebtn secondary" for="backupImport">Restaurer une sauvegarde</label><input id="backupImport" type="file" accept=".json,application/json" class="hidden"><button class="danger" id="reset">Réinitialiser toutes les données</button></div>
+ </section>
+ <footer>NOTESTAT — Gestion multi-classes</footer>
+</main>
+<script src="./vendor/xlsx.full.min.js"></script>
+<script src="./native-bridge.js"></script>
+<script>
+const KEY='notestat_v1_data';
+const blankEval=()=>({title:'Évaluation',date:'',scale:20,absenceRule:'exclude',scores:{}});
+const freshClass=(name='Nouvelle classe')=>({id:'c'+Date.now()+Math.random().toString(16).slice(2,7),schoolYear:'2026-2027',className:name,subject:'Mathématiques',teacher:'',students:[],evals:Array.from({length:6},(_,i)=>({...blankEval(),title:'Évaluation '+(i+1)}))});
+let classes=[],activeClassId=null,active=0,data;
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(x&&Array.isArray(x.classes)&&x.classes.length){
+   classes=x.classes.map(c=>({...freshClass(c.className||'Classe'),...c}));
+   activeClassId=classes.some(c=>c.id===x.activeClassId)?x.activeClassId:classes[0].id;
+   return clone(classes.find(c=>c.id===activeClassId));
+  }
+  if(x&&Array.isArray(x.students)&&Array.isArray(x.evals)){
+   const migrated={...freshClass(x.className||'Classe 1'),...x,id:'c_legacy'};
+   classes=[migrated];activeClassId=migrated.id;return clone(migrated);
+  }
+ }catch(e){}
+ const first=freshClass('4e 1');classes=[first];activeClassId=first.id;return clone(first);
+}
+function save(){
+ const idx=classes.findIndex(c=>c.id===activeClassId);
+ if(idx>=0)classes[idx]=clone(data);else classes.push(clone(data));
+ localStorage.setItem(KEY,JSON.stringify({version:2,activeClassId,classes}));
+}
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function current(){return data.evals[active]}
+function stats(ev){let vals=[],abs=0,pending=0;data.students.forEach(st=>{let v=ev.scores[st.id];if(v===undefined||v===null||v===''){pending++;return}if(v==='ABS'){abs++;if(ev.absenceRule==='zero')vals.push(0);return}let n=Number(v);if(Number.isFinite(n)&&n>=0&&n<=Number(ev.scale))vals.push(n)});let total=data.students.length,avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0,pass=vals.filter(n=>n>=Number(ev.scale)/2).length;return {total,present:total-abs-pending,abs,pending,graded:vals.length,avg,pass,fail:vals.length-pass,rate:vals.length?100*pass/vals.length:0,max:vals.length?Math.max(...vals):null,min:vals.length?Math.min(...vals):null}}
+function render(){
+ const selector=$('classSelector');
+ if(selector){selector.innerHTML=classes.map(c=>`<option value="${esc(c.id)}">${esc(c.className||'Classe sans nom')} · ${esc(c.subject||'')}</option>`).join('');selector.value=activeClassId}
+ $('schoolYear').value=data.schoolYear;$('className').value=data.className;$('subject').value=data.subject;$('teacher').value=data.teacher;
+ $('tabs').innerHTML=data.evals.map((e,i)=>`<button class="tab ${i===active?'active':''}" data-tab="${i}">Note ${i+1}</button>`).join('');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{active=+b.dataset.tab;render()});
+ let ev=current();$('evalTitle').value=ev.title;$('evalDate').value=ev.date;$('scale').value=ev.scale;$('absenceRule').value=ev.absenceRule;$('scoreHeading').textContent='Note / '+ev.scale;
+ $('reportTitle').innerHTML=`<h2>${esc(ev.title)}</h2><div>${esc(data.className)} · ${esc(data.subject)} · ${esc(ev.date||'Date non précisée')}</div>`;
+ $('evalLabel').textContent=ev.title;let s=stats(ev);$('stats').innerHTML=[['Effectif',s.total],['Présents avec note',s.graded],['Absents',s.abs],['Non renseignés',s.pending],['Moyenne',s.graded?s.avg.toFixed(2)+' / '+ev.scale:'—'],['Ont la moyenne',s.pass],['N’ont pas la moyenne',s.fail],['Note maximale / minimale',s.max===null?'—':s.max+' / '+s.min]].map(([a,b])=>`<div class="stat"><small>${a}</small><strong>${b}</strong></div>`).join('');
+ $('rateText').textContent=s.rate.toFixed(1)+' %';$('rateBar').style.width=s.rate+'%';$('statsNote').textContent=`Taux calculé sur ${s.graded} note(s) prises en compte. Les absents ${ev.absenceRule==='zero'?'sont comptés comme zéro':'sont exclus'} de la moyenne.`;
+ $('countLabel').textContent=data.students.length+' élève(s) enregistré(s)';
+ $('studentsBody').innerHTML=data.students.map((st,i)=>{let v=ev.scores[st.id]??'';return `<tr><td>${i+1}</td><td>${esc(st.matricule)}</td><td class="name"><input aria-label="Nom" data-name="${st.id}" value="${esc(st.name)}"></td><td class="note"><input aria-label="Note" data-score="${st.id}" value="${esc(v)}" placeholder="Note ou ABS" inputmode="decimal"></td><td class="no-print"><button class="danger" data-del="${st.id}">Retirer</button></td></tr>`}).join('');
+ document.querySelectorAll('[data-name]').forEach(el=>el.onchange=()=>{let st=data.students.find(x=>x.id===el.dataset.name);if(st){st.name=el.value;save()}});
+ document.querySelectorAll('[data-score]').forEach(el=>el.onchange=()=>{let v=el.value.trim().toUpperCase().replace(',','.');if(v!==''&&v!=='ABS'&&(!Number.isFinite(Number(v))||Number(v)<0||Number(v)>Number(ev.scale))){alert('Saisis une note comprise entre 0 et '+ev.scale+', ou ABS.');el.value=ev.scores[el.dataset.score]??'';return}ev.scores[el.dataset.score]=v;save();render()});
+ document.querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{if(confirm('Retirer cet élève de la classe ?')){data.students=data.students.filter(x=>x.id!==el.dataset.del);data.evals.forEach(e=>delete e.scores[el.dataset.del]);save();render()}});
+}
+$('classSelector').onchange=()=>{
+ const nextId=$('classSelector').value;if(!nextId||nextId===activeClassId)return;
+ save();activeClassId=nextId;data=clone(classes.find(c=>c.id===nextId));active=0;render();
+};
+$('newClass').onclick=()=>{
+ const name=prompt('Nom de la nouvelle classe (ex. 5e 2) :','Nouvelle classe');if(name===null||!name.trim())return;
+ save();const c=freshClass(name.trim());classes.push(c);activeClassId=c.id;data=clone(c);active=0;save();render();
+};
+$('duplicateClass').onclick=()=>{
+ const name=prompt('Nom de la copie de cette classe :',(data.className||'Classe')+' - copie');if(name===null||!name.trim())return;
+ save();const c=clone(data);c.id='c'+Date.now()+Math.random().toString(16).slice(2,7);c.className=name.trim();
+ const oldStudents=c.students||[];const idMap=new Map();c.students=oldStudents.map(st=>{const id='s'+Date.now()+Math.random().toString(16).slice(2,7);idMap.set(st.id,id);return {...st,id}});
+ c.evals=(c.evals||[]).map(ev=>({...ev,scores:Object.fromEntries(Object.entries(ev.scores||{}).map(([id,v])=>[idMap.get(id)||id,v]))}));
+ classes.push(c);activeClassId=c.id;data=clone(c);active=0;save();render();
+};
+$('deleteClass').onclick=()=>{
+ if(classes.length<=1){alert('Il faut conserver au moins une classe.');return}
+ if(!confirm('Supprimer définitivement la classe « '+data.className+' » et toutes ses notes ?'))return;
+ classes=classes.filter(c=>c.id!==activeClassId);activeClassId=classes[0].id;data=clone(classes[0]);active=0;save();render();
+};
+$('saveInfo').onclick=()=>{data.schoolYear=$('schoolYear').value;data.className=$('className').value;data.subject=$('subject').value;data.teacher=$('teacher').value;save();render();alert('Informations enregistrées.')};
+$('saveEval').onclick=()=>{let e=current(),sc=Number($('scale').value);if(!(sc>0)){alert('Le barème doit être supérieur à zéro.');return}e.title=$('evalTitle').value||'Évaluation '+(active+1);e.date=$('evalDate').value;e.scale=sc;e.absenceRule=$('absenceRule').value;save();render();alert('Paramètres de l’évaluation enregistrés.')};
+$('addStudent').onclick=()=>{let id='s'+Date.now()+Math.random().toString(16).slice(2,6);data.students.push({id,matricule:'',name:'Nouvel élève'});save();render()};
+function normHeader(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+function importRows(rows){
+ if(!rows.length){alert('Le fichier ne contient aucune ligne.');return}
+ let headerRow=-1,headers=[];
+ for(let i=0;i<Math.min(rows.length,12);i++){
+  const h=(rows[i]||[]).map(normHeader);
+  if(h.some(x=>x.includes('matricule'))&&h.some(x=>x.includes('nom'))){headerRow=i;headers=h;break}
+ }
+ const hasHeader=headerRow>=0;
+ if(!hasHeader){headers=(rows[0]||[]).map(normHeader);headerRow=-1}
+ let mi=hasHeader?headers.findIndex(x=>x.includes('matricule')):1;
+ let ni=hasHeader?headers.findIndex(x=>x.includes('nom')):2;
+ if(mi<0)mi=1;if(ni<0)ni=2;
+ const noteCols=Array.from({length:6},(_,i)=>hasHeader?headers.findIndex(x=>x.includes('note')&&new RegExp('note\\s*'+(i+1)+'(\\D|$)').test(x)):-1);
+ let added=0,updated=0,notesImported=0,ignored=0;
+ rows.slice(headerRow+1).forEach(r=>{
+  const name=String(r?.[ni]??'').trim();if(!name)return;
+  const matricule=String(r?.[mi]??'').trim();
+  let st=data.students.find(x=>(matricule&&String(x.matricule||'').trim()===matricule)||(!matricule&&normHeader(x.name)===normHeader(name)));
+  if(!st){st={id:'s'+Date.now()+Math.random().toString(16).slice(2,7),matricule,name};data.students.push(st);added++}
+  else {if(matricule)st.matricule=matricule;st.name=name;updated++}
+  noteCols.forEach((col,i)=>{if(col<0)return;let raw=String(r?.[col]??'').trim().toUpperCase().replace(',','.');if(!raw)return;if(raw==='ABS'){data.evals[i].scores[st.id]='ABS';notesImported++;return}let n=Number(raw);if(Number.isFinite(n)&&n>=0&&n<=Number(data.evals[i].scale)){data.evals[i].scores[st.id]=String(n);notesImported++}else ignored++});
+ });
+ save();render();
+ alert(`${added} nouvel élève(s), ${updated} élève(s) mis à jour, ${notesImported} note(s)/absence(s) importée(s).${ignored?' '+ignored+' valeur(s) de note ignorée(s) car hors barème ou invalide(s).':''} Vérifie le résultat.`);
+}
+$('csvFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const ext=f.name.toLowerCase().split('.').pop();
+  if(ext==='xlsx'||ext==='xls'){
+   if(!window.XLSX)throw new Error('Le lecteur Excel local n’a pas été chargé.');
+   const buffer=await f.arrayBuffer();const wb=XLSX.read(buffer,{type:'array',cellDates:false});
+   const sheet=wb.Sheets[wb.SheetNames[0]];importRows(XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false}));
+  }else{
+   const txt=await f.text();const lines=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());
+   const sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+   const parse=line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){cur+='"';i++}else if(c==='"')q=!q;else if(c===sep&&!q){out.push(cur.trim());cur=''}else cur+=c}out.push(cur.trim());return out};
+   importRows(lines.map(parse));
+  }
+ }catch(err){alert('Import impossible : '+(err?.message||err))}
+ e.target.value='';
+};
+$('exportCsv').onclick=()=>{let rows=[['Matricule','Nom et prénoms'],...data.students.map(s=>[s.matricule,s.name])];download('notestat_liste_eleves.csv',rows)};
+function download(name,rows){let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('exportReport').onclick=()=>{let rows=[['N°','Matricule','Nom',...data.evals.map((e,i)=>e.title+' / '+e.scale)]];data.students.forEach((s,i)=>rows.push([i+1,s.matricule,s.name,...data.evals.map(e=>e.scores[s.id]??'')]));download('notestat_bilan_six_evaluations.csv',rows)};
+$('printOne').onclick=async()=>{render();if(window.NOTESTAT_NATIVE?.isNative){try{await window.NOTESTAT_NATIVE.printWebView('NOTESTAT - '+current().title)}catch(err){alert('Impression indisponible : '+(err?.message||err))}}else window.print()};
+$('printAll').onclick=async()=>{let body=data.evals.map((e,i)=>{let s=stats(e);return `<h3>Évaluation ${i+1} : ${esc(e.title)} — Barème ${e.scale}</h3><p>Effectif : ${s.total} | Notes prises en compte : ${s.graded} | Absents : ${s.abs} | En attente : ${s.pending} | Moyenne : ${s.graded?s.avg.toFixed(2):'—'} | Réussite : ${s.rate.toFixed(1)} % | Admis : ${s.pass} | Note max : ${s.max??'—'} | Note min : ${s.min??'—'}</p>`}).join('');let report=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bilan NOTESTAT</title><style>@page{size:A4 portrait;margin:12mm}body{font:11px Arial,sans-serif;color:#17243a}h1{text-align:center;color:#173b70;font-size:20px}h3{border-bottom:1px solid #aaa;padding-bottom:5px;margin-top:16px}p{margin:5px 0 12px;line-height:1.4}table{border-collapse:collapse;width:100%;font-size:9px}td,th{border:1px solid #bbb;padding:4px;text-align:left}th{background:#edf3fb}</style></head><body><h1>NOTESTAT — BILAN DES SIX ÉVALUATIONS</h1><p>${esc(data.className)} · ${esc(data.subject)} · Année ${esc(data.schoolYear)} · Professeur : ${esc(data.teacher)}</p>${body}<h3>Récapitulatif des notes</h3><table><tr><th>N°</th><th>Matricule</th><th>Nom et prénoms</th>${data.evals.map((e,i)=>'<th>N'+(i+1)+'</th>').join('')}</tr>${data.students.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.matricule)+'</td><td>'+esc(s.name)+'</td>'+data.evals.map(e=>'<td>'+esc(e.scores[s.id]??'')+'</td>').join('')+'</tr>').join('')}</table></body></html>`;if(window.NOTESTAT_NATIVE?.isNative){try{await window.NOTESTAT_NATIVE.printHtml(report,'NOTESTAT - Bilan des six évaluations')}catch(err){alert('Impression indisponible : '+(err?.message||err))}}else{let w=window.open('','_blank');if(!w){alert('Autorise les fenêtres contextuelles pour imprimer.');return}w.document.write(report);w.document.close();w.onload=()=>w.print()}};
+$('backupExport').onclick=()=>{save();const blob=new Blob([JSON.stringify({version:2,activeClassId,classes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='notestat_sauvegarde_complete.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('backupImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const restored=JSON.parse(await f.text());if(!restored)throw new Error('Sauvegarde NOTESTAT non reconnue.');if(!confirm('Remplacer toutes les classes actuellement enregistrées par cette sauvegarde ?'))return;if(Array.isArray(restored.classes)&&restored.classes.length){classes=restored.classes;activeClassId=restored.activeClassId&&classes.some(c=>c.id===restored.activeClassId)?restored.activeClassId:classes[0].id;data=clone(classes.find(c=>c.id===activeClassId))}else if(Array.isArray(restored.students)&&Array.isArray(restored.evals)&&restored.evals.length===6){data={...freshClass(restored.className||'Classe'),...restored,id:'c_restored'};classes=[data];activeClassId=data.id}else throw new Error('Structure de sauvegarde NOTESTAT non reconnue.');active=0;save();render();alert('Sauvegarde restaurée avec succès.')}catch(err){alert('Restauration impossible : '+(err?.message||err))}finally{e.target.value=''}};
+$('reset').onclick=()=>{if(confirm('Effacer toutes les classes, élèves et notes sauvegardés sur cet appareil ?')){localStorage.removeItem(KEY);classes=[];activeClassId=null;data=load();active=0;render()}};
+render();
+</script>
+</body></html>
