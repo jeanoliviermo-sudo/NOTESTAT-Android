@@ -1,0 +1,25 @@
+{
+  "name": "notestat-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application Android NOTESTAT pour la gestion des six évaluations indépendantes d'une classe.",
+  "scripts": {
+    "build:web": "node scripts/prepare-web.mjs && esbuild src/native-bridge.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/native-bridge.js",
+    "android:add": "npm run build:web && cap add android",
+    "android:sync": "npm run build:web && cap sync android",
+    "android:open": "cap open android",
+    "android:run": "cap run android",
+    "android:debug-apk": "cd android && ./gradlew assembleDebug",
+    "android:release-apk": "cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capgo/capacitor-printer": "^8.1.8",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

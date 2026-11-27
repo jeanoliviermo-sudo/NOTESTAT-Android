@@ -1,0 +1,8 @@
+{
+  "appId": "ci.notestat.app",
+  "appName": "NOTESTAT",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
