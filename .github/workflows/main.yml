@@ -28,8 +28,7 @@ jobs:
           node-version: '22'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
+uses: android-actions/setup-android@v4
       - name: Extract project
         run: |
           unzip NOTESTAT_ANDROID_V2_multi_classes.zip
