@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'NOTESTAT_ANDROID_V2_multi_classes.zip'
+      - 'NOTESTAT_ANDROID_V2_multi_classes_CORRIGE.zip'
       - '.github/workflows/main.yml'
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
         uses: android-actions/setup-android@v4
       - name: Extract project
         run: |
-          unzip NOTESTAT_ANDROID_V2_multi_classes.zip
+          unzip NOTESTAT_ANDROID_V2_multi_classes_CORRIGE.zip
           cd NOTESTAT_Android_Packaging
           npm install
           npm run android:add
